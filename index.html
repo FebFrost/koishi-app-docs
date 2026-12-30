@@ -1,0 +1,530 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#163d38">
+<meta name="description" content="两只白面鸮都能签到、查干员、生成词云和查询森空岛。5145 还接入了城市天气、鸮鸮问答、加群申请、YouTube 解析和 B 站订阅。">
+<meta name="referrer" content="no-referrer">
+<title>白面鸮指令手册 · Koishi 与 NoneBot</title>
+<style>*{box-sizing:border-box}
+:root{
+  --ink:#173732;--dim:#536b64;--accent:#12685a;--lime:#d3f597;--line:#dae3dc;
+  --paper:#f5f7f2;--dark:#163d38;--offset:94px;
+  --mono:'SFMono-Regular',Consolas,'Liberation Mono',monospace
+}
+[hidden]{display:none!important}
+html{scroll-padding-top:var(--offset);background:var(--paper)}
+body{margin:0;color:var(--ink);font:15px/1.65 'Segoe UI','PingFang SC','Microsoft YaHei',system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+::selection{color:var(--dark);background:var(--lime)}
+a{color:inherit;text-decoration:none}
+a:hover{text-decoration:underline;text-underline-offset:4px}
+button,input{font:inherit;color:inherit;border:0;background:none}
+button,summary{cursor:pointer}
+button{padding:0}
+button:focus-visible,a:focus-visible,summary:focus-visible,input:focus-visible{outline:3px solid #e39338;outline-offset:3px}
+h1,h2,h3,p,figure{margin:0}
+code,kbd{font-family:var(--mono)}
+.wrap{width:min(1180px,92%);margin-inline:auto}
+.skip{position:fixed;top:-6em;left:1em;background:white;z-index:8;padding:10px}
+.skip:focus{top:10px}
+header{background:var(--dark);color:#fcfff9;overflow:hidden}
+.mast,.mast span,.mast a,.meta,.tools,.modes,.search,.toc,.heading,.scope,.ref,summary,footer .wrap,.intro>div{display:flex;align-items:center}
+.mast,.tools,.heading,footer .wrap,.intro>div{justify-content:space-between}
+.mast{padding:19px 0 14px;border-bottom:1px solid #ffffff29;letter-spacing:.09em;font:600 12px/20px var(--mono)}
+.mast i{width:10px;height:10px;background:var(--lime);margin-right:10px;transform:rotate(45deg)}
+.mast em,.meta span{margin-inline:12px;color:#a8cec1;font-style:normal}
+.mast a{gap:5px;color:#e3f2e7;letter-spacing:.02em;font-size:14px}
+.hero{position:relative;display:flex;align-items:center;padding:28px 0 15px}
+h1{font-size:clamp(36px,4.1vw,52px);line-height:1.2;letter-spacing:-.045em;font-weight:750}
+h1 span{margin-left:.3em;color:var(--lime);font-weight:520}
+.hero p{margin-top:13px;font-size:16px;color:#deebe2;line-height:1.8;max-width:min(68%,670px)}
+.owl{position:absolute;right:0;top:12%;width:27%;height:108%;pointer-events:none}
+.meta{font-size:12px;letter-spacing:.04em;color:#c5ded3;padding-bottom:22px}
+.meta time{margin-left:8px;font-family:var(--mono)}
+.controls{background:#fffffff5;position:sticky;top:0;border-bottom:1px solid var(--line);z-index:4;box-shadow:0 4px 10px #143b3305}
+.tools{gap:18px;min-height:74px}
+.modes{padding:4px;background:#edf2ec;border-radius:11px;gap:4px}
+.modes button{padding:8px 20px;border-radius:8px;font-size:14px;font-weight:600;line-height:1.5;white-space:nowrap}
+.modes button:hover{background:#dfe9db}
+.modes button[aria-pressed=true]{color:white;background:var(--dark)}
+.search{gap:11px;padding:0 12px;border:1px solid #bdccc2;border-radius:10px;width:min(450px,50%);height:45px;color:var(--dim);background:white}
+.search:focus-within{border-color:var(--accent);box-shadow:0 0 0 3px #12685a1c}
+.search input{padding:0;width:100%;flex:1;min-width:0;outline:none;color:var(--ink);height:100%;appearance:none}
+.search input::-webkit-search-cancel-button{display:none}
+.search input::placeholder{color:#62766d}
+.search button{display:flex;padding-block:8px}
+kbd{padding:0 7px;background:var(--paper);border:1px solid var(--line);border-radius:5px;font-size:13px}
+.toc{display:none}
+.layout{display:grid;grid-template-columns:211px minmax(0,1fr);gap:36px;align-items:start;padding:24px 0 54px}
+nav{position:sticky;top:var(--offset);max-height:calc(100vh - var(--offset) - 12px);overflow:auto;padding-right:8px;scrollbar-width:thin;overscroll-behavior:contain}
+.navgroup{display:grid;gap:1px;margin-bottom:20px}
+.navgroup h3,.label{letter-spacing:.08em;font-size:13px;color:var(--accent);font-weight:700}
+.navgroup h3{padding:3px 12px 5px}
+nav a{font-size:14px;line-height:1.5;padding:7px 11px;display:block;border-radius:7px;color:var(--dim);border-left:3px solid transparent}
+nav a:hover{color:var(--ink);background:#e9eee6;text-decoration:none}
+nav a[aria-current]{background:#e1eddd;color:var(--dark);font-weight:650;border-left-color:var(--accent)}
+.intro p{font-size:14px;color:var(--dim)}
+.intro>div{margin-top:8px;gap:8px;flex-wrap:wrap;font-size:13px;color:var(--dim)}
+#count{font-weight:650;color:var(--accent)}
+.label{display:flex;align-items:center;gap:12px;margin:26px 0 12px}
+.label:after{content:'';height:1px;background:var(--line);flex:1}
+.group:first-of-type .label{margin-top:17px}
+article{border:1px solid var(--line);background:white;border-radius:16px;margin:0 0 16px;box-shadow:0 3px 7px #164c3704;overflow:hidden}
+.heading{padding:20px 24px 15px;gap:10px}
+h2{font-size:21px;line-height:1.42;letter-spacing:-.02em}
+.scope,.hint{border-radius:6px;font-size:12px;font-weight:550;line-height:1.5;white-space:nowrap;color:#336358;background:#eef4ed;padding:3px 8px}
+.scope.accent,.hint{background:#fbf1df;color:#825117}
+.flow{display:grid;grid-template-columns:1fr 1.6fr 1.12fr 1fr;align-items:center;margin:0 24px 15px;border:1px solid #d7e6d5;padding:17px 20px 0;border-radius:12px;background:linear-gradient(112deg,#eef5e8,#f6faf2);gap:28px}
+.step,.paths{position:relative}
+.step{display:grid;gap:1px}
+.step>b{font:bold 13px/1.6 var(--mono);color:#44795d}
+.step strong{font-size:15px}
+.step small,.flow figcaption{color:#4f695d;font-size:13px}
+.paths{display:grid;gap:6px}
+.paths span{display:flex;gap:8px;align-items:center;padding:5px 8px;background:white;border:1px solid #dce9db;border-radius:6px;font-size:13px}
+.paths b{font-weight:650;color:var(--accent);flex-shrink:0}
+.step:not(:first-child):before,.paths:before{content:'→';color:#658777;position:absolute;left:-23px;top:50%;transform:translateY(-50%);font-size:18px}
+.flow figcaption{grid-column:1/-1;padding:10px 0;border-top:1px solid #d7e6d5;margin-top:-14px}
+.flow code{font-size:12px}
+.rows,.themes{margin:0 24px}
+.row{display:grid;grid-template-columns:minmax(0,41%) minmax(0,1fr);gap:20px;align-items:center;padding:13px 0;border-top:1px solid #e8eee7}
+#checkin .row:first-child{border:0;padding-top:2px}
+.row p,.themes p,#more p{color:#425a53;line-height:1.78;overflow-wrap:anywhere}
+.examples{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.cmd,.off{font-size:14px;font-weight:550;border:1px solid #d6e5df;border-radius:7px;padding:5px 9px;line-height:1.55;max-width:100%;text-align:left;display:inline-flex;align-items:center;gap:9px;overflow-wrap:anywhere;background:#f2f8f4;color:#0e6351}
+.cmd code,.off{font-family:inherit}
+.cmd svg{flex-shrink:0;opacity:.6}
+.cmd:hover,.cmd:focus-visible{border-color:#7ea794;background:#e5f4de}
+.cmd.copied{background:#daf5ad;color:#173732}
+.off,.disabled .scope{background:#f2f2ef;color:#59635d;border-color:#e3e5e0}
+.themes{padding:14px 0 18px;border-top:1px solid var(--line)}
+.themes h3{font-size:16px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0}
+.grid>div{display:grid;justify-items:start;align-items:center;grid-template-columns:1fr auto;gap:8px;padding:12px 14px;background:#f7f8f4;border-left:3px solid #779b98;border-radius:4px}
+.grid>div:nth-child(2){border-color:#bf6d47}
+.grid>div:nth-child(3){border-color:#97ae46}
+.grid>div:nth-child(4){border-color:#968eb4}
+.grid strong{font-size:14px}
+.grid span,.themes p{font-size:13px;color:var(--dim)}
+.grid .cmd{grid-column:1/-1;background:white;font-size:13px}
+.grid .cmd:hover{background:#e5f4de}
+details{border-top:1px solid #e7ede6;background:#fcfdfa;padding:0 24px;color:var(--dim);font-size:13px}
+summary{list-style:none;gap:5px;padding:11px 0;width:100%;font-weight:600}
+summary::-webkit-details-marker{display:none}
+summary:hover,.ref:hover{color:var(--accent)}
+summary small{font:13px var(--mono);margin-left:4px}
+details[open] summary svg{transform:rotate(90deg)}
+.ref{display:grid;grid-template-columns:115px minmax(0,1fr) auto 18px;gap:10px;align-items:center;padding:10px 0;border-top:1px dashed var(--line)}
+.ref code{font-size:12px;overflow-wrap:anywhere}
+.ref small{font:12px var(--mono)}
+#more{padding:16px 0;display:grid;gap:12px}
+#more a,#more b{display:inline-flex;align-items:center;margin-right:12px;font-weight:600;color:var(--accent)}
+#empty{text-align:center;padding:65px 15px}
+#empty p{margin:10px 0 20px}
+#empty button{background:var(--dark);color:white;padding:8px 20px;border-radius:8px}
+footer{border-top:1px solid var(--line);color:var(--dim);font-size:13px}
+footer .wrap{padding:23px 0;gap:16px}
+footer a{flex-shrink:0}
+#toast{position:fixed;z-index:6;bottom:28px;left:50%;transform:translateX(-50%);background:var(--dark);color:white;padding:10px 22px;border-radius:12px;box-shadow:0 5px 25px #112b251a;max-width:90%;width:max-content;overflow-wrap:anywhere;pointer-events:none}
+#toast:empty{display:none}
+@media (max-width:1100px){
+  .layout{gap:18px;grid-template-columns:178px minmax(0,1fr)}
+  .flow{gap:24px;padding-inline:14px}
+  .step strong{font-size:14px}.paths span{font-size:12px;padding:5px;gap:6px}
+  .grid>div{grid-template-columns:1fr;gap:4px}.grid .cmd{margin-top:4px}
+}
+@media (max-width:950px){
+  .layout{grid-template-columns:1fr}
+  :root{--offset:86px}
+  .tools{gap:10px;min-height:66px}
+  .modes button{padding-inline:14px}
+  .search{flex:1;min-width:0}
+  .toc{display:flex;align-items:center;white-space:nowrap;gap:5px;font-weight:600;padding:8px}
+  .toc[aria-expanded=true] svg{transform:rotate(90deg)}
+  nav{display:none;position:fixed;z-index:3;top:var(--bar-bottom,66px);left:0;right:0;max-height:calc(100dvh - var(--bar-bottom,66px) - 12px);background:white;box-shadow:0 12px 30px #11373126;padding:18px 4%;border-radius:0 0 16px 16px}
+  nav.open{display:block}
+  .navgroup{grid-template-columns:1fr 1fr}
+  .navgroup h3{grid-column:1/-1}
+  .owl{width:28%;top:4%}
+  .heading{padding:18px 18px 14px}
+  .rows,.flow,.themes{margin-inline:18px}
+  details{padding-inline:18px}
+}
+@media (max-width:720px){
+  :root{--offset:123px}
+  .wrap{width:calc(100% - 32px)}
+  .mast{padding:14px 0 10px;font-size:11px}
+  .mast a{font-size:12px}
+  .hero{padding:23px 0 12px}
+  .hero p{font-size:14px;max-width:100%;margin-top:18px}
+  h1{font-size:clamp(25px,7.3vw,38px)}
+  .owl{height:auto;width:min(26%,130px);right:0;top:8px}
+  .meta{font-size:11px;padding-bottom:16px;letter-spacing:0}
+  .meta span{margin-inline:7px}
+  .tools{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 10px;padding:9px 0}
+  .modes{display:grid;grid-template-columns:repeat(4,1fr);padding:3px;gap:1px}
+  .modes button{padding:7px 1px;font-size:13px}
+  .search{grid-row:2;grid-column:1/-1;width:100%;height:40px}
+  .search input{font-size:16px}
+  kbd{display:none}
+  .toc{font-size:14px;padding-inline:2px}
+  .layout{padding-top:16px;gap:0;padding-bottom:25px}
+  .intro p{font-size:13px}
+  .intro>div{font-size:12px;gap:4px}
+  .heading{padding:16px 14px 13px}
+  .heading h2{font-size:18px}
+  .scope,.hint{font-size:11px;padding:3px 6px}
+  .rows,.flow,.themes{margin-inline:14px}
+  .row{display:block;padding:12px 0}
+  .row p{font-size:14px;margin-top:7px}
+  .flow{grid-template-columns:1fr;gap:10px;padding:12px 12px 0}
+  .step{display:flex;align-items:baseline;gap:7px;flex-wrap:wrap}
+  .paths{display:flex;flex-wrap:wrap;gap:6px;margin-left:8px;border-left:1px solid #82a394;padding-left:13px}
+  .paths span{flex:1 0 145px;line-height:1.6;padding:5px 8px}
+  .paths:before,.step:not(:first-child):before{display:none}
+  .step small{font-size:12px}
+  .flow figcaption{font-size:12px;margin-top:0}
+  .grid{grid-template-columns:1fr}
+  .grid>div{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 10px;padding:10px}
+  .grid .cmd{margin:0}
+  details{padding:0 14px}
+  .ref{grid-template-columns:1fr auto auto;gap:5px}
+  .ref code{grid-row:2;grid-column:1/-1}
+  .cmd{padding:6px 8px}
+  footer .wrap{align-items:start}
+  #more p{font-size:14px}
+}
+@media (max-width:385px){
+  .wrap{width:calc(100% - 24px)}
+  .mast span,.mast a{letter-spacing:0}
+  .navgroup{grid-template-columns:1fr}
+  .heading{flex-wrap:wrap;gap:5px}
+  .step{line-height:1.3}
+  .step small{font-size:11px}
+}
+@media print{
+  .controls,nav,.owl,.mast,#toast,footer,.intro>div,.cmd svg,details summary{display:none}
+  .wrap{width:100%}
+  .layout{display:block}
+  body,header,.hero p,.meta,h1 span{background:white;color:black}
+  .row,.heading,.themes,.flow{break-inside:avoid}
+  article{overflow:visible}
+}
+</style>
+</head>
+<body id="top">
+<a class="skip" href="#content">跳到指令</a>
+<header>
+  <div class="wrap">
+    <div class="mast"><span><i></i> KOISHI-APP <em>/</em> 使用手册</span><a href="https://github.com/FebFrost/koishi-app/tree/master/docs/bots" target="_blank" rel="noopener noreferrer">GitHub <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M7 7h10v10"/></svg></a></div>
+    <div class="hero">
+      <div><h1>白面鸮<span>指令手册</span></h1><p>两只白面鸮都能签到、查干员、生成词云和查询森空岛。5145 还接入了城市天气、鸮鸮问答、加群申请、YouTube 解析和 B 站订阅。</p></div>
+      <svg class="owl" aria-hidden="true" viewBox="0 0 290 155" xmlns="http://www.w3.org/2000/svg" fill="none">
+  <g stroke="#94bcb0" stroke-width=".8" opacity=".55">
+    <path d="M1 45h286M16 128h245M52 12v134M230 9v136" stroke-dasharray="2 5"/>
+    <circle cx="143" cy="76" r="71"/><circle cx="143" cy="76" r="63" stroke-dasharray="4 6"/>
+    <path d="M26 94h10m-5-5v10m226-75h10m-5-5v10m-11 79h12m-6-6v12"/>
+  </g>
+  <path fill="#92baac" d="M82 68 63 147l47-20 33 17 33-17 47 20-19-79Z"/>
+  <path fill="#c5ed8e" d="m143 29 68-13-6 51-18 40-44 29-44-29-18-40-6-51Z"/>
+  <path fill="#f7f6e9" d="m143 38 56-12-2 50-17 27-37 25-37-25-17-27-2-50Z"/>
+  <path fill="#163d38" d="m94 44 35 3 14 11 14-11 35-3-5 34-20 18-24-9-24 9-20-18Z"/>
+  <g fill="#daff94"><circle cx="118" cy="69" r="14"/><circle cx="168" cy="69" r="14"/><path d="m143 81 8 8-8 17-8-17Z"/></g>
+  <g fill="#163d38"><circle cx="119" cy="68" r="8"/><circle cx="167" cy="68" r="8"/></g>
+  <g fill="#fff"><circle cx="122" cy="65" r="3"/><circle cx="170" cy="65" r="3"/></g>
+  <path d="m86 37 32 8 25 17 25-17 32-8M125 106l18 14 18-14" stroke="#92baac" stroke-width="2"/>
+  <path d="m49 49 3-10 3 10 10 3-10 3-3 10-3-10-10-3Zm175 32 2-7 2 7 7 2-7 2-2 7-2-7-7-2Z" fill="#d1f685"/>
+</svg>
+
+    </div>
+    <div class="meta">生产快照 <time>2026-12-30</time><span>·</span> Koishi <span>+</span> NoneBot</div>
+  </div>
+</header>
+<div class="controls">
+  <div class="wrap tools">
+    <div class="modes" role="group" aria-label="选择机器人">
+      <button data-mode="all" aria-pressed="true">全部</button>
+      <button data-mode="5140" aria-pressed="false">5140</button>
+      <button data-mode="5145" aria-pressed="false">5145</button>
+      <button data-mode="diff" aria-pressed="false">看差异</button>
+    </div>
+    <label class="search"><svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="10" r="6.8"/><path d="m15 15 6 6"/></svg><input type="search" placeholder="搜索指令、功能或插件" aria-label="搜索指令、功能或插件" autocomplete="off" spellcheck="false"><kbd>/</kbd><button hidden type="button" id="clear" aria-label="清空搜索"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m6 6 12 12M18 6 6 18"/></svg></button></label>
+    <button class="toc" aria-expanded="false" aria-controls="nav">目录 <svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m8 6 6 6-6 6"/></svg></button>
+  </div>
+</div>
+<div class="wrap layout">
+  <nav id="nav" aria-label="功能目录"><div class="navgroup"><h3>Koishi</h3><a href="#checkin">每日签到</a><a href="#fortune">运势、塔罗与原图</a><a href="#calendar">签到天气与节气</a><a href="#menu">帮助与菜单</a><a href="#operators">干员生日与随机干员</a><a href="#where">去哪吃</a><a href="#weather">城市天气与订阅</a><a href="#rag">鸮鸮问答</a><a href="#youtube">YouTube 解析</a><a href="#invite">邀请加群</a></div><div class="navgroup"><h3>NoneBot</h3><a href="#skland">森空岛 · 角色与游戏签到</a><a href="#wordcloud">群聊词云</a><a href="#bottle">漂流瓶</a><a href="#bilibili">B 站链接解析</a><a href="#food">吃什么、喝什么</a><a href="#moyu">摸鱼日历</a><a href="#echo">消息回显</a></div><div class="navgroup"><h3>独立服务</h3><a href="#subscriptions">B 站订阅与回看</a></div><div class="navgroup"><h3>管理</h3><a href="#maintenance">签到维护与公告</a></div><div class="navgroup"><h3>已关闭</h3><a href="#disabled">已加载，命令已关闭</a></div><a class="end" href="#more">其他服务</a></nav>
+  <main id="content">
+    <div class="intro"><p>NapCat 将群消息分别交给 Koishi 和 NoneBot。普通「签到」由 Koishi 处理，无需等待官方 QQ 网关。</p><div><span id="count" aria-live="polite"></span><span>点击指令即可复制 · 替换 &lt;参数&gt; 后发送</span></div></div>
+    <div id="empty" hidden><h2>没有匹配的指令</h2><p>试试关键词「签到」「天气」或切换 Bot。</p><button type="button">显示全部</button></div>
+    <section class="group"><h2 class="label">Koishi</h2><article id="checkin" data-layer="Koishi" data-scope="both" data-diff="false" class="">
+  <div class="heading"><h2><a href="#checkin">每日签到</a></h2><span class="scope">两只通用</span></div>
+  <figure class="flow" aria-label="签到流程">
+  <div class="step"><b>01</b><strong>收到「签到」</strong><small>Koishi 监听 message</small></div>
+  <div class="paths">
+    <span><b>首签</b>保存顺位与当日数据</span>
+    <span><b>重签</b>沿用记录，天数不变</span>
+  </div>
+  <div class="step"><b>02</b><strong>按已选版式发图</strong><small>背景决定横竖方向</small></div>
+  <div class="step"><b>03</b><strong>核对解锁</strong><small>新达标才提醒</small></div>
+  <figcaption>签到记录保存在 <code>checkInTable</code>。换主题后重发「签到」，即可预览今天的新排版。</figcaption>
+</figure>
+
+  <div class="rows"><div class="row"><div class="examples"><button type="button" class="cmd" aria-label="复制 签到"><code>签到</code><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 4V3H3v13h1"/></svg></button></div><p>首签记录顺位、累计天数和连签，返回签到图。同日再发会提示已签到，沿用背景、运势和塔罗。</p></div><div class="row"><div class="examples"><button type="button" class="cmd" aria-label="复制 签到主题"><code>签到主题</code><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 4V3H3v13h1"/></svg></button><button type="button" class="cmd" aria-label="复制 查看签到主题"><code>查看签到主题</code><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 4V3H3v13h1"/></svg></button></div><p>列出可用主题，补齐已达标的历史解锁。</p></div><div class="row"><div class="examples"><button type="button" class="cmd" aria-label="复制 签到图鉴"><code>签到图鉴</code><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 4V3H3v13h1"/></svg></button><button type="button" class="cmd" aria-label="复制 签到印章"><code>签到印章</code><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 4V3H3v13h1"/></svg></button></div><p>查看进度、五枚印章及各自首次达成日期。每个新系列从解锁日起收集，选用前也能集章。</p></div><div class="row"><div class="examples"><button type="button" class="cmd" aria-label="复制 设置签到主题 卫戍"><code>设置签到主题 卫戍</code><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 4V3H3v13h1"/></svg></button><button type="button" class="cmd" aria-label="复制 设置签到主题 未许竖版"><code>设置签到主题 未许竖版</code><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 4V3H3v13h1"/></svg></button></div><p>写简称同时切换横竖两版，加方向只改一版。换完再发「签到」看当日效果。</p></div><div class="row"><div class="examples"><button type="button" class="cmd" aria-label="复制 设置签到主题"><code>设置签到主题</code><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 4V3H3v13h1"/></svg></button></div><p>单独发送会复位。横版恢复通用，竖版恢复通用 V2，保留解锁记录。</p></div></div>
+  <div class="themes"><h3>主题解锁</h3><div class="grid"><div><strong>孤星</strong><span>累计 30 天</span><button type="button" class="cmd" aria-label="复制 设置签到主题 孤星"><code>设置签到主题 孤星</code><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 4V3H3v13h1"/></svg></button></div><div><strong>卫戍协议</strong><span>累计 45 天</span><button type="button" class="cmd" aria-label="复制 设置签到主题 卫戍"><code>设置签到主题 卫戍</code><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 4V3H3v13h1"/></svg></button></div><div><strong>直到大地变成一颗酸橙</strong><span>累计 90 天</span><button type="button" class="cmd" aria-label="复制 设置签到主题 酸橙横版"><code>设置签到主题 酸橙横版</code><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 4V3H3v13h1"/></svg></button></div><div><strong>未许之地</strong><span>历史最长连签 30 天</span><button type="button" class="cmd" aria-label="复制 设置签到主题 未许竖版"><code>设置签到主题 未许竖版</code><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 4V3H3v13h1"/></svg></button></div></div><p>解锁同时开放横竖两版，保留已选主题。三套新系列的印章记录解锁、周日、连签 7 天的倍数、累计 10 天的倍数和月内第 20 次签到。</p></div>
+  <details><summary><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m8 6 6 6-6 6"/></svg>代码位置 <small>8</small></summary><a class="ref" target="_blank" rel="noopener noreferrer" href="https://github.com/FebFrost/febfrost-check-in/blob/9f4fc1e699156a4a982f8bed8378a2b1d1d02354/src/router/message-routes/index.ts#L61"><b>消息监听</b><code>external/febfrost-check-in/src/router/message-routes/index.ts:61</code><small>9f4fc1e</small><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M7 7h10v10"/></svg></a><a class="ref" target="_blank" rel="noopener noreferrer" href="https://github.com/FebFrost/febfrost-check-in/blob/9f4fc1e699156a4a982f8bed8378a2b1d1d02354/src/check-in/message-routes/index.ts#L21"><b>命令匹配</b><code>external/febfrost-check-in/src/check-in/message-routes/index.ts:21</code><small>9f4fc1e</small><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M7 7h10v10"/></svg></a><a class="ref" target="_blank" rel="noopener noreferrer" href="https://github.com/FebFrost/febfrost-check-in/blob/9f4fc1e699156a4a982f8bed8378a2b1d1d02354/src/check-in/save/index.ts#L45"><b>写入和复用</b><code>external/febfrost-check-in/src/check-in/save/index.ts:45</code><small>9f4fc1e</small><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M7 7h10v10"/></svg></a><a class="ref" target="_blank" rel="noopener noreferrer" href="https://github.com/FebFrost/febfrost-check-in/blob/9f4fc1e699156a4a982f8bed8378a2b1d1d02354/src/check-in/chat/index.ts#L34"><b>出图与回复</b><code>external/febfrost-check-in/src/check-in/chat/index.ts:34</code><small>9f4fc1e</small><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M7 7h10v10"/></svg></a><a class="ref" target="_blank" rel="noopener noreferrer" href="https://github.com/FebFrost/febfrost-check-in/blob/9f4fc1e699156a4a982f8bed8378a2b1d1d02354/src/check-in/themes/index.ts#L150"><b>解锁条件</b><code>external/febfrost-check-in/src/check-in/themes/index.ts:150</code><small>9f4fc1e</small><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M7 7h10v10"/></svg></a><a class="ref" target="_blank" rel="noopener noreferrer" href="https://github.com/FebFrost/febfrost-check-in/blob/9f4fc1e699156a4a982f8bed8378a2b1d1d02354/src/check-in/album/index.ts#L19"><b>图鉴</b><code>external/febfrost-check-in/src/check-in/album/index.ts:19</code><small>9f4fc1e</small><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M7 7h10v10"/></svg></a><a class="ref" target="_blank" rel="noopener noreferrer" href="https://github.com/FebFrost/febfrost-check-in/blob/9f4fc1e699156a4a982f8bed8378a2b1d1d02354/src/index.tsx#L74"><b>平台与复位</b><code>external/febfrost-check-in/src/index.tsx:74</code><small>9f4fc1e</small><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M7 7h10v10"/></svg></a><a class="ref" target="_blank" rel="noopener noreferrer" href="https://github.com/FebFrost/febfrost-check-in/blob/9f4fc1e699156a4a982f8bed8378a2b1d1d02354/src/check-in/themes/index.ts#L379"><b>保存主题</b><code>external/febfrost-check-in/src/check-in/themes/index.ts:379</code><small>9f4fc1e</small><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M7 7h10v10"/></svg></a></details>
+</article><article id="fortune" data-layer="Koishi" data-scope="both" data-diff="false" class="">
+  <div class="heading"><h2><a href="#fortune">运势、塔罗与原图</a></h2><span class="scope">两只通用</span></div>
+
+  <div class="rows"><div class="row"><div class="examples"><button type="button" class="cmd" aria-label="复制 今日运势"><code>今日运势</code><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 4V3H3v13h1"/></svg></button><button type="button" class="cmd" aria-label="复制 今日塔罗"><code>今日塔罗</code><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 4V3H3v13h1"/></svg></button></div><p>返回当天的运势或牌面与解读。当天首次集齐两项会自动签到。</p></div><div class="row"><div class="examples"><button type="button" class="cmd" aria-label="复制 随机塔罗"><code>随机塔罗</code><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 4V3H3v13h1"/></svg></button></div><p>重新抽一张牌，已有的今日牌保持不变。</p></div><div class="row"><div class="examples"><button type="button" class="cmd" aria-label="复制 查看原图"><code>查看原图</code><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 4V3H3v13h1"/></svg></button><button type="button" class="cmd" aria-label="复制 获取原图"><code>获取原图</code><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 4V3H3v13h1"/></svg></button></div><p>取今天的签到背景。今天还没签到时，首次请求会触发签到，再发一次可取原图。</p></div></div>
+
+  <details><summary><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m8 6 6 6-6 6"/></svg>代码位置 <small>3</small></summary><a class="ref" target="_blank" rel="noopener noreferrer" href="https://github.com/FebFrost/febfrost-check-in/blob/9f4fc1e699156a4a982f8bed8378a2b1d1d02354/src/check-in/chat/index.ts#L58"><b>运势</b><code>external/febfrost-check-in/src/check-in/chat/index.ts:58</code><small>9f4fc1e</small><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M7 7h10v10"/></svg></a><a class="ref" target="_blank" rel="noopener noreferrer" href="https://github.com/FebFrost/febfrost-check-in/blob/9f4fc1e699156a4a982f8bed8378a2b1d1d02354/src/check-in/chat/index.ts#L110"><b>塔罗</b><code>external/febfrost-check-in/src/check-in/chat/index.ts:110</code><small>9f4fc1e</small><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M7 7h10v10"/></svg></a><a class="ref" target="_blank" rel="noopener noreferrer" href="https://github.com/FebFrost/febfrost-check-in/blob/9f4fc1e699156a4a982f8bed8378a2b1d1d02354/src/check-in/chat/index.ts#L167"><b>原图</b><code>external/febfrost-check-in/src/check-in/chat/index.ts:167</code><small>9f4fc1e</small><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M7 7h10v10"/></svg></a></details>
+</article><article id="calendar" data-layer="Koishi" data-scope="both" data-diff="false" class="">
+  <div class="heading"><h2><a href="#calendar">签到天气与节气</a></h2><span class="scope">两只通用</span></div>
+
+  <div class="rows"><div class="row"><div class="examples"><button type="button" class="cmd" aria-label="复制 设置签到城市 上海"><code>设置签到城市 上海</code><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 4V3H3v13h1"/></svg></button></div><p>按提示确认地点，签到图使用该地天气。</p></div><div class="row"><div class="examples"><button type="button" class="cmd" aria-label="复制 全国天气"><code>全国天气</code><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 4V3H3v13h1"/></svg></button></div><p>返回全国天气图。</p></div><div class="row"><div class="examples"><button type="button" class="cmd" aria-label="复制 获取最近节气 3"><code>获取最近节气 3</code><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 4V3H3v13h1"/></svg></button><button type="button" class="cmd" aria-label="复制 最近节气"><code>最近节气</code><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 4V3H3v13h1"/></svg></button><button type="button" class="cmd" aria-label="复制 今日节日"><code>今日节日</code><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 4V3H3v13h1"/></svg></button></div><p>依次查询近期三项、最近一张海报、当天的节日图。可将节气换成节日、假日或时节。</p></div></div>
+
+  <details><summary><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m8 6 6 6-6 6"/></svg>代码位置 <small>2</small></summary><a class="ref" target="_blank" rel="noopener noreferrer" href="https://github.com/FebFrost/febfrost-check-in/blob/9f4fc1e699156a4a982f8bed8378a2b1d1d02354/src/sub-plugin/weather/index.tsx#L392"><b>地点与天气</b><code>external/febfrost-check-in/src/sub-plugin/weather/index.tsx:392</code><small>9f4fc1e</small><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M7 7h10v10"/></svg></a><a class="ref" target="_blank" rel="noopener noreferrer" href="https://github.com/FebFrost/febfrost-check-in/blob/9f4fc1e699156a4a982f8bed8378a2b1d1d02354/src/sub-plugin/festivals/index.tsx#L279"><b>节气日历</b><code>external/febfrost-check-in/src/sub-plugin/festivals/index.tsx:279</code><small>9f4fc1e</small><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M7 7h10v10"/></svg></a></details>
+</article><article id="menu" data-layer="Koishi" data-scope="both" data-diff="false" class="">
+  <div class="heading"><h2><a href="#menu">帮助与菜单</a></h2><span class="scope">两只通用</span></div>
+
+  <div class="rows"><div class="row"><div class="examples"><button type="button" class="cmd" aria-label="复制 帮助"><code>帮助</code><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 4V3H3v13h1"/></svg></button><button type="button" class="cmd" aria-label="复制 菜单"><code>菜单</code><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 4V3H3v13h1"/></svg></button><button type="button" class="cmd" aria-label="复制 帮助 -p 2"><code>帮助 -p 2</code><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 4V3H3v13h1"/></svg></button></div><p>查看当前账号可见的命令，-p 指定页码。</p></div><div class="row"><div class="examples"><button type="button" class="cmd" aria-label="复制 帮助 -t 搜索 干员"><code>帮助 -t 搜索 干员</code><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 4V3H3v13h1"/></svg></button><button type="button" class="cmd" aria-label="复制 帮助 插件"><code>帮助 插件</code><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 4V3H3v13h1"/></svg></button></div><p>用文字搜索或按插件查目录。独立消息监听和 NoneBot 命令可能不在菜单里。</p></div><div class="row"><div class="examples"><button type="button" class="cmd" aria-label="复制 公告"><code>公告</code><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 4V3H3v13h1"/></svg></button></div><p>查看当前公告图。机器人入群时还会发送欢迎消息。</p></div></div>
+
+  <details><summary><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m8 6 6 6-6 6"/></svg>代码位置 <small>2</small></summary><a class="ref" target="_blank" rel="noopener noreferrer" href="https://github.com/FebFrost/febfrost-help-webui/blob/b88cb730f145032c3bda0321c2336f317dca5a86/src/index.tsx#L53"><b>菜单</b><code>external/febfrost-help/src/index.tsx:53</code><small>b88cb73</small><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M7 7h10v10"/></svg></a><a class="ref" target="_blank" rel="noopener noreferrer" href="https://github.com/FebFrost/febfrost-help-webui/blob/b88cb730f145032c3bda0321c2336f317dca5a86/src/catalog.ts#L37"><b>可见性与执行</b><code>external/febfrost-help/src/catalog.ts:37</code><small>b88cb73</small><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M7 7h10v10"/></svg></a></details>
+</article><article id="operators" data-layer="Koishi" data-scope="both" data-diff="false" class="">
+  <div class="heading"><h2><a href="#operators">干员生日与随机干员</a></h2><span class="scope">两只通用</span></div>
+
+  <div class="rows"><div class="row"><div class="examples"><button type="button" class="cmd" aria-label="复制 今天生日干员"><code>今天生日干员</code><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 4V3H3v13h1"/></svg></button><button type="button" class="cmd" aria-label="复制 6.17干员"><code>6.17干员</code><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 4V3H3v13h1"/></svg></button><button type="button" class="cmd" aria-label="复制 本月干员"><code>本月干员</code><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 4V3H3v13h1"/></svg></button></div><p>查当日、指定日期或整月生日。日卡附名字，周和月返回汇总图。</p></div><div class="row"><div class="examples"><button type="button" class="cmd" aria-label="复制 随机干员 先锋 五星"><code>随机干员 先锋 五星</code><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 4V3H3v13h1"/></svg></button><button type="button" class="cmd" aria-label="复制 随机干员标签 势力"><code>随机干员标签 势力</code><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 4V3H3v13h1"/></svg></button></div><p>按条件抽一名干员，或查可选标签。条件无交集会提示并改从全池抽取。每人 5 分钟最多抽 10 次。</p></div><div class="row"><div class="examples"><span class="hint">定时推送</span></div><p>指定群每天 00:01 推送当日生日，空日跳过。周一 00:10 推送本周汇总。</p></div></div>
+
+  <details><summary><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m8 6 6 6-6 6"/></svg>代码位置 <small>3</small></summary><a class="ref" target="_blank" rel="noopener noreferrer" href="https://github.com/FebFrost/febfrost-arknights-info/blob/9d0837946efa2c29cddd1078532cab1440535a63/src/index.ts#L185"><b>生日查询</b><code>external/febfrost-arknights-info/src/index.ts:185</code><small>9d08379</small><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M7 7h10v10"/></svg></a><a class="ref" target="_blank" rel="noopener noreferrer" href="https://github.com/FebFrost/febfrost-arknights-info/blob/9d0837946efa2c29cddd1078532cab1440535a63/src/index.ts#L284"><b>随机干员</b><code>external/febfrost-arknights-info/src/index.ts:284</code><small>9d08379</small><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M7 7h10v10"/></svg></a><a class="ref" target="_blank" rel="noopener noreferrer" href="https://github.com/FebFrost/febfrost-arknights-info/blob/9d0837946efa2c29cddd1078532cab1440535a63/src/index.ts#L406"><b>定时推送</b><code>external/febfrost-arknights-info/src/index.ts:406</code><small>9d08379</small><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M7 7h10v10"/></svg></a></details>
+</article><article id="where" data-layer="Koishi" data-scope="both" data-diff="true" class="">
+  <div class="heading"><h2><a href="#where">去哪吃</a></h2><span class="scope accent">两只用法不同</span></div>
+
+  <div class="rows"><div class="row"><div class="examples"><button type="button" class="cmd" aria-label="复制 去哪吃"><code>去哪吃</code><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 4V3H3v13h1"/></svg></button></div><p>随机发一张地点照片。5140 只匹配这三个字。</p></div><div class="row" data-bot="5145"><div class="examples"><span class="hint">仅 5145</span><button type="button" class="cmd" aria-label="复制 中午去哪吃"><code>中午去哪吃</code><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 4V3H3v13h1"/></svg></button><button type="button" class="cmd" aria-label="复制 晚饭去哪吃"><code>晚饭去哪吃</code><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 4V3H3v13h1"/></svg></button></div><p>5145 还可以带时间或餐次，仍从同一地点图库抽图。</p></div></div>
+
+  <details><summary><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m8 6 6 6-6 6"/></svg>代码位置 <small>2</small></summary><a class="ref" target="_blank" rel="noopener noreferrer" href="https://github.com/FebFrost/febfrost-where-to-eat/blob/dbfd413b2c80b717eeb1c849e90649fcf5a8f40d/src/index.tsx#L20"><b>5140 精确匹配</b><code>external/where-to-eat/src/index.tsx:20</code><small>dbfd413</small><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M7 7h10v10"/></svg></a><a class="ref" target="_blank" rel="noopener noreferrer" href="https://github.com/FebFrost/febfrost-where-to-eat/blob/3265df1ce145ce9880be3e6f8b56608aaf5f66f9/src/index.tsx#L14"><b>5145 时间前缀</b><code>external/where-to-eat/src/index.tsx:14</code><small>3265df1</small><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M7 7h10v10"/></svg></a></details>
+</article><article id="weather" data-layer="Koishi" data-scope="5145" data-diff="true" class="">
+  <div class="heading"><h2><a href="#weather">城市天气与订阅</a></h2><span class="scope accent">仅 5145</span></div>
+
+  <div class="rows"><div class="row"><div class="examples"><button type="button" class="cmd" aria-label="复制 上海天气"><code>上海天气</code><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 4V3H3v13h1"/></svg></button><button type="button" class="cmd" aria-label="复制 天气 上海"><code>天气 上海</code><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 4V3H3v13h1"/></svg></button><button type="button" class="cmd" aria-label="复制 天气"><code>天气</code><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 4V3H3v13h1"/></svg></button></div><p>返回城市天气卡。单发「天气」沿用你上次在这只 Bot 查询的城市。</p></div><div class="row"><div class="examples"><button type="button" class="cmd" aria-label="复制 天气订阅 上海 08:30"><code>天气订阅 上海 08:30</code><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 4V3H3v13h1"/></svg></button></div><p>每天北京时间 08:30 推送天气卡。群聊按群、私聊按人各保留一条订阅。</p></div><div class="row"><div class="examples"><button type="button" class="cmd" aria-label="复制 天气订阅状态"><code>天气订阅状态</code><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 4V3H3v13h1"/></svg></button><button type="button" class="cmd" aria-label="复制 天气取消订阅"><code>天气取消订阅</code><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 4V3H3v13h1"/></svg></button></div><p>查看或取消当前会话的推送。</p></div></div>
+
+  <details><summary><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m8 6 6 6-6 6"/></svg>代码位置 <small>2</small></summary><a class="ref" target="_blank" rel="noopener noreferrer" href="https://github.com/FebFrost/febfrost-weather/blob/994518ed144ecba6b24dc522e1402cc44bc987dc/src/commands.ts#L101"><b>查询与订阅</b><code>external/febfrost-weather/src/commands.ts:101</code><small>994518e</small><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M7 7h10v10"/></svg></a><a class="ref" target="_blank" rel="noopener noreferrer" href="https://github.com/FebFrost/febfrost-weather/blob/994518ed144ecba6b24dc522e1402cc44bc987dc/src/subscriptions.ts#L88"><b>定时发送</b><code>external/febfrost-weather/src/subscriptions.ts:88</code><small>994518e</small><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M7 7h10v10"/></svg></a></details>
+</article><article id="rag" data-layer="Koishi" data-scope="5145" data-diff="true" class="">
+  <div class="heading"><h2><a href="#rag">鸮鸮问答</a></h2><span class="scope accent">仅 5145</span></div>
+
+  <div class="rows"><div class="row"><div class="examples"><span class="hint">指定群</span><button type="button" class="cmd" aria-label="复制 鸮鸮 泰拉烂片名导演是谁"><code>鸮鸮 泰拉烂片名导演是谁</code><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 4V3H3v13h1"/></svg></button></div><p>把问题交给知识库，返回文字回答。省略问题会提示提问格式。</p></div></div>
+
+  <details><summary><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m8 6 6 6-6 6"/></svg>代码位置 <small>1</small></summary><a class="ref" target="_blank" rel="noopener noreferrer" href="https://github.com/FebFrost/febfrost-rag/blob/3ed4c40a4e8d5fae4162cfaf9ed2c5155db3bddb/src/index.tsx#L32"><b>问答入口</b><code>external/febfrost-rag/src/index.tsx:32</code><small>3ed4c40</small><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M7 7h10v10"/></svg></a></details>
+</article><article id="youtube" data-layer="Koishi" data-scope="5145" data-diff="true" class="">
+  <div class="heading"><h2><a href="#youtube">YouTube 解析</a></h2><span class="scope accent">仅 5145</span></div>
+
+  <div class="rows"><div class="row"><div class="examples"><span class="hint">链接触发</span></div><p>发送 YouTube 视频链接，支持 watch、shorts 和 youtu.be。命中白名单后返回封面卡与合并转发，含标题、简介、统计和原链接。</p></div></div>
+
+  <details><summary><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m8 6 6 6-6 6"/></svg>代码位置 <small>1</small></summary><a class="ref" target="_blank" rel="noopener noreferrer" href="https://github.com/FebFrost/febfrost-youtube-analysis/blob/4fcd32c09b9a23ece5a2169948ac72989395a4cd/src/index.tsx#L175"><b>链接与白名单</b><code>external/youtube-analysis/src/index.tsx:175</code><small>4fcd32c</small><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M7 7h10v10"/></svg></a></details>
+</article><article id="invite" data-layer="Koishi" data-scope="5145" data-diff="true" class="">
+  <div class="heading"><h2><a href="#invite">邀请加群</a></h2><span class="scope accent">仅 5145</span></div>
+
+  <div class="rows"><div class="row"><div class="examples"><button type="button" class="cmd" aria-label="复制 邀请加群 &lt;群号&gt; 1 0 0"><code>邀请加群 &lt;群号&gt; 1 0 0</code><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 4V3H3v13h1"/></svg></button></div><p>三位开关依次控制视频解析、方舟订阅、每日干员推送。1 开启，0 关闭。</p></div><div class="row"><div class="examples"><span class="hint">确认申请</span></div><p>检查摘要，120 秒内回复「1」提交审核。通过后由维护方安排入群，同一申请人 7 天内不能重复申请同一群。</p></div></div>
+
+  <details><summary><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m8 6 6 6-6 6"/></svg>代码位置 <small>2</small></summary><a class="ref" target="_blank" rel="noopener noreferrer" href="https://github.com/FebFrost/febfrost-invite/blob/322039116740edbbb397708ebc4fa88027e353af/src/index.tsx#L73"><b>申请与确认</b><code>external/febfrost-invite/src/index.tsx:73</code><small>3220391</small><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M7 7h10v10"/></svg></a><a class="ref" target="_blank" rel="noopener noreferrer" href="https://github.com/FebFrost/febfrost-invite/blob/322039116740edbbb397708ebc4fa88027e353af/src/index.tsx#L168"><b>审核</b><code>external/febfrost-invite/src/index.tsx:168</code><small>3220391</small><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M7 7h10v10"/></svg></a></details>
+</article></section><section class="group"><h2 class="label">NoneBot</h2><article id="skland" data-layer="NoneBot" data-scope="both" data-diff="false" class="">
+  <div class="heading"><h2><a href="#skland">森空岛 · 角色与游戏签到</a></h2><span class="scope">两只通用</span></div>
+
+  <div class="rows"><div class="row"><div class="examples"><button type="button" class="cmd" aria-label="复制 skland"><code>skland</code><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 4V3H3v13h1"/></svg></button><button type="button" class="cmd" aria-label="复制 skland char"><code>skland char</code><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 4V3H3v13h1"/></svg></button></div><p>查看默认角色卡或角色列表。未绑定时会提示绑定。</p></div><div class="row"><div class="examples"><span class="hint">私聊</span><button type="button" class="cmd" aria-label="复制 skland qrcode"><code>skland qrcode</code><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 4V3H3v13h1"/></svg></button></div><p>在私聊中扫码，核对角色列表再确认绑定。登录凭证留在自己设备上。</p></div><div class="row"><div class="examples"><button type="button" class="cmd" aria-label="复制 skland char set ark &lt;序号&gt;"><code>skland char set ark &lt;序号&gt;</code><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 4V3H3v13h1"/></svg></button><button type="button" class="cmd" aria-label="复制 skland char set ef &lt;序号&gt;"><code>skland char set ef &lt;序号&gt;</code><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 4V3H3v13h1"/></svg></button></div><p>用角色列表里的序号切换方舟或终末地的默认角色。</p></div><div class="row"><div class="examples"><button type="button" class="cmd" aria-label="复制 skland arksign status"><code>skland arksign status</code><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 4V3H3v13h1"/></svg></button><button type="button" class="cmd" aria-label="复制 skland efsign status"><code>skland efsign status</code><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 4V3H3v13h1"/></svg></button></div><p>只查询明日方舟或终末地的游戏签到状态。</p></div><div class="row"><div class="examples"><span class="hint">执行签到</span><button type="button" class="cmd" aria-label="复制 skland arksign sign --role &lt;序号&gt;"><code>skland arksign sign --role &lt;序号&gt;</code><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 4V3H3v13h1"/></svg></button></div><p>为选中的方舟角色执行游戏签到。群签到天数独立计算。</p></div><div class="row"><div class="examples"><button type="button" class="cmd" aria-label="复制 skland rogue"><code>skland rogue</code><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 4V3H3v13h1"/></svg></button><button type="button" class="cmd" aria-label="复制 skland gacha"><code>skland gacha</code><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 4V3H3v13h1"/></svg></button><button type="button" class="cmd" aria-label="复制 skland --help"><code>skland --help</code><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 4V3H3v13h1"/></svg></button></div><p>依次查看肉鸽战绩、抽卡记录或完整命令表。</p></div></div>
+
+  <details><summary><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m8 6 6 6-6 6"/></svg>代码位置 <small>2</small></summary><a class="ref" target="_blank" rel="noopener noreferrer" href="https://github.com/FrostN0v0/nonebot-plugin-skland/blob/d1b3deb1b9425cc34c0c8883ff517094a07dad20/nonebot_plugin_skland/matcher.py#L31"><b>游戏与角色命令</b><code>nb-skland/site-packages/nonebot_plugin_skland/matcher.py:31</code><small>0.7.4</small><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M7 7h10v10"/></svg></a><a class="ref" target="_blank" rel="noopener noreferrer" href="https://github.com/FrostN0v0/nonebot-plugin-skland/blob/d1b3deb1b9425cc34c0c8883ff517094a07dad20/nonebot_plugin_skland/matcher.py#L214"><b>匹配入口</b><code>nb-skland/site-packages/nonebot_plugin_skland/matcher.py:214</code><small>0.7.4</small><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M7 7h10v10"/></svg></a></details>
+</article><article id="wordcloud" data-layer="NoneBot" data-scope="both" data-diff="false" class="">
+  <div class="heading"><h2><a href="#wordcloud">群聊词云</a></h2><span class="scope">两只通用</span></div>
+
+  <div class="rows"><div class="row"><div class="examples"><button type="button" class="cmd" aria-label="复制 今日词云"><code>今日词云</code><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 4V3H3v13h1"/></svg></button><button type="button" class="cmd" aria-label="复制 词云 昨日"><code>词云 昨日</code><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 4V3H3v13h1"/></svg></button><button type="button" class="cmd" aria-label="复制 我的本周词云"><code>我的本周词云</code><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 4V3H3v13h1"/></svg></button></div><p>生成群聊或个人高频词图片。可选上周、本月、上月、年度、历史。消息不足时返回文字提示。</p></div><div class="row"><div class="examples"><span class="hint">管理</span><button type="button" class="cmd" aria-label="复制 设置词云形状"><code>设置词云形状</code><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 4V3H3v13h1"/></svg></button><button type="button" class="cmd" aria-label="复制 删除词云形状"><code>删除词云形状</code><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 4V3H3v13h1"/></svg></button></div><p>按提示上传遮罩图片，或恢复默认形状。</p></div><div class="row"><div class="examples"><span class="hint">管理</span><button type="button" class="cmd" aria-label="复制 词云定时发送 每日 20:00 --action 开启"><code>词云定时发送 每日 20:00 --action 开启</code><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 4V3H3v13h1"/></svg></button><button type="button" class="cmd" aria-label="复制 词云每日定时发送状态"><code>词云每日定时发送状态</code><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 4V3H3v13h1"/></svg></button><button type="button" class="cmd" aria-label="复制 关闭词云每日定时发送"><code>关闭词云每日定时发送</code><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 4V3H3v13h1"/></svg></button></div><p>设置每天的推送时间、查状态或关停。</p></div></div>
+
+  <details><summary><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m8 6 6 6-6 6"/></svg>代码位置 <small>3</small></summary><a class="ref" target="_blank" rel="noopener noreferrer" href="https://github.com/he0119/nonebot-plugin-wordcloud/blob/2545ab7c553974fefeb65c4a8dbd0b8c6fdbccfb/nonebot_plugin_wordcloud/__init__.py#L108"><b>词云</b><code>nb_wordcloud/.venv/Lib/site-packages/nonebot_plugin_wordcloud/__init__.py:108</code><small>0.7.2</small><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M7 7h10v10"/></svg></a><a class="ref" target="_blank" rel="noopener noreferrer" href="https://github.com/he0119/nonebot-plugin-wordcloud/blob/2545ab7c553974fefeb65c4a8dbd0b8c6fdbccfb/nonebot_plugin_wordcloud/__init__.py#L256"><b>形状</b><code>nb_wordcloud/.venv/Lib/site-packages/nonebot_plugin_wordcloud/__init__.py:256</code><small>0.7.2</small><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M7 7h10v10"/></svg></a><a class="ref" target="_blank" rel="noopener noreferrer" href="https://github.com/he0119/nonebot-plugin-wordcloud/blob/2545ab7c553974fefeb65c4a8dbd0b8c6fdbccfb/nonebot_plugin_wordcloud/__init__.py#L340"><b>定时</b><code>nb_wordcloud/.venv/Lib/site-packages/nonebot_plugin_wordcloud/__init__.py:340</code><small>0.7.2</small><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M7 7h10v10"/></svg></a></details>
+</article><article id="bottle" data-layer="NoneBot" data-scope="both" data-diff="false" class="">
+  <div class="heading"><h2><a href="#bottle">漂流瓶</a></h2><span class="scope">两只通用</span></div>
+
+  <div class="rows"><div class="row"><div class="examples"><button type="button" class="cmd" aria-label="复制 扔漂流瓶 今天也辛苦了"><code>扔漂流瓶 今天也辛苦了</code><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 4V3H3v13h1"/></svg></button><button type="button" class="cmd" aria-label="复制 捡漂流瓶"><code>捡漂流瓶</code><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 4V3H3v13h1"/></svg></button></div><p>投递文字或图片后收到编号，捡取时随机返回一只瓶子。</p></div><div class="row"><div class="examples"><button type="button" class="cmd" aria-label="复制 我的漂流瓶"><code>我的漂流瓶</code><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 4V3H3v13h1"/></svg></button><button type="button" class="cmd" aria-label="复制 查看漂流瓶 &lt;编号&gt;"><code>查看漂流瓶 &lt;编号&gt;</code><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 4V3H3v13h1"/></svg></button></div><p>列出自己投递的瓶子，或按编号查看内容。</p></div><div class="row"><div class="examples"><button type="button" class="cmd" aria-label="复制 评论漂流瓶 &lt;编号&gt; &lt;内容&gt;"><code>评论漂流瓶 &lt;编号&gt; &lt;内容&gt;</code><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 4V3H3v13h1"/></svg></button><button type="button" class="cmd" aria-label="复制 点赞漂流瓶 &lt;编号&gt;"><code>点赞漂流瓶 &lt;编号&gt;</code><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 4V3H3v13h1"/></svg></button><button type="button" class="cmd" aria-label="复制 举报漂流瓶 &lt;编号&gt;"><code>举报漂流瓶 &lt;编号&gt;</code><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 4V3H3v13h1"/></svg></button></div><p>给指定瓶子留言、点赞或提交举报。</p></div></div>
+
+  <details><summary><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m8 6 6 6-6 6"/></svg>代码位置 <small>1</small></summary><a class="ref" target="_blank" rel="noopener noreferrer" href="https://pypi.org/project/nonebot-plugin-bottle/2.1.0.7/"><b>投递与互动</b><code>nb_bottle_new/.venv/Lib/site-packages/nonebot_plugin_bottle/__init__.py:84</code><small>2.1.0.7</small><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M7 7h10v10"/></svg></a></details>
+</article><article id="bilibili" data-layer="NoneBot" data-scope="both" data-diff="false" class="">
+  <div class="heading"><h2><a href="#bilibili">B 站链接解析</a></h2><span class="scope">两只通用</span></div>
+
+  <div class="rows"><div class="row"><div class="examples"><span class="hint">链接触发</span></div><p>在已开放的群发送 B 站视频链接、b23.tv 短链或以 BV 号开头的消息，返回视频信息和配图。</p></div></div>
+
+  <details><summary><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m8 6 6 6-6 6"/></svg>代码位置 <small>1</small></summary><a class="ref" target="_blank" rel="noopener noreferrer" href="https://pypi.org/project/nonebot-plugin-analysis-bilibili/2.6.8/"><b>链接识别</b><code>nb_stable/.venv/Lib/site-packages/nonebot_plugin_analysis_bilibili/__init__.py:51</code><small>2.6.8</small><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M7 7h10v10"/></svg></a></details>
+</article><article id="food" data-layer="NoneBot" data-scope="both" data-diff="false" class="">
+  <div class="heading"><h2><a href="#food">吃什么、喝什么</a></h2><span class="scope">两只通用</span></div>
+
+  <div class="rows"><div class="row"><div class="examples"><button type="button" class="cmd" aria-label="复制 中午吃什么"><code>中午吃什么</code><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 4V3H3v13h1"/></svg></button><button type="button" class="cmd" aria-label="复制 晚饭喝什么"><code>晚饭喝什么</code><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 4V3H3v13h1"/></svg></button></div><p>随机推荐一道菜或饮品，返回名字和图片。连续调用可能提示冷却时间。</p></div><div class="row"><div class="examples"><button type="button" class="cmd" aria-label="复制 查看全部菜单"><code>查看全部菜单</code><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 4V3H3v13h1"/></svg></button><button type="button" class="cmd" aria-label="复制 查饮料 奶茶"><code>查饮料 奶茶</code><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 4V3H3v13h1"/></svg></button></div><p>列出图库，或查指定饮品的图片。</p></div><div class="row"><div class="examples"><span class="hint">群管理</span><button type="button" class="cmd" aria-label="复制 添加菜品 &lt;菜名&gt;"><code>添加菜品 &lt;菜名&gt;</code><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 4V3H3v13h1"/></svg></button><button type="button" class="cmd" aria-label="复制 删除菜品 &lt;菜名&gt;"><code>删除菜品 &lt;菜名&gt;</code><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 4V3H3v13h1"/></svg></button></div><p>按提示添加图片或删除对应条目。</p></div></div>
+
+  <details><summary><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m8 6 6 6-6 6"/></svg>代码位置 <small>1</small></summary><a class="ref" target="_blank" rel="noopener noreferrer" href="https://pypi.org/project/nonebot-plugin-whateat-pic/1.1.7/"><b>菜单与推荐</b><code>nb_stable/.venv/Lib/site-packages/nonebot_plugin_whateat_pic/__init__.py:69</code><small>1.1.7</small><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M7 7h10v10"/></svg></a></details>
+</article><article id="moyu" data-layer="NoneBot" data-scope="both" data-diff="false" class="">
+  <div class="heading"><h2><a href="#moyu">摸鱼日历</a></h2><span class="scope">两只通用</span></div>
+
+  <div class="rows"><div class="row"><div class="examples"><button type="button" class="cmd" aria-label="复制 摸鱼"><code>摸鱼</code><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 4V3H3v13h1"/></svg></button><button type="button" class="cmd" aria-label="复制 摸鱼日历"><code>摸鱼日历</code><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 4V3H3v13h1"/></svg></button></div><p>在群里返回当天日历图片。</p></div><div class="row"><div class="examples"><button type="button" class="cmd" aria-label="复制 摸鱼 状态"><code>摸鱼 状态</code><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 4V3H3v13h1"/></svg></button><button type="button" class="cmd" aria-label="复制 摸鱼 设置 08:30"><code>摸鱼 设置 08:30</code><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 4V3H3v13h1"/></svg></button><button type="button" class="cmd" aria-label="复制 摸鱼 关闭"><code>摸鱼 关闭</code><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 4V3H3v13h1"/></svg></button></div><p>查询、设置或关闭本群的每日推送。</p></div></div>
+
+  <details><summary><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m8 6 6 6-6 6"/></svg>代码位置 <small>1</small></summary><a class="ref" target="_blank" rel="noopener noreferrer" href="https://pypi.org/project/nonebot-plugin-moyu/0.3.3/"><b>日历与推送</b><code>nb_stable/.venv/Lib/site-packages/nonebot_plugin_moyu/__init__.py:80</code><small>0.3.3</small><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M7 7h10v10"/></svg></a></details>
+</article><article id="echo" data-layer="NoneBot" data-scope="both" data-diff="false" class="">
+  <div class="heading"><h2><a href="#echo">消息回显</a></h2><span class="scope">两只通用</span></div>
+
+  <div class="rows"><div class="row"><div class="examples"><span class="hint">需提及</span><button type="button" class="cmd" aria-label="复制 echo 测试"><code>echo 测试</code><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 4V3H3v13h1"/></svg></button></div><p>群里先 @ 这只 Bot，再输入命令，预期原样返回「测试」。</p></div></div>
+
+  <details><summary><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m8 6 6 6-6 6"/></svg>代码位置 <small>1</small></summary><a class="ref" target="_blank" rel="noopener noreferrer" href="https://pypi.org/project/nonebot2/2.4.3/"><b>内置 echo</b><code>nb_stable/.venv/Lib/site-packages/nonebot/plugins/echo.py:17</code><small>2.4.3</small><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M7 7h10v10"/></svg></a></details>
+</article></section><section class="group"><h2 class="label">独立服务</h2><article id="subscriptions" data-layer="独立服务" data-scope="5145" data-diff="true" class="">
+  <div class="heading"><h2><a href="#subscriptions">B 站订阅与回看</a></h2><span class="scope accent">仅 5145</span></div>
+
+  <div class="rows"><div class="row"><div class="examples"><span class="hint">自动推送</span></div><p>gugu_bili 在订阅群自动推送更新。两只 Bot 的链接解析独立运行。</p></div><div class="row"><div class="examples"><button type="button" class="cmd" aria-label="复制 查询订阅"><code>查询订阅</code><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 4V3H3v13h1"/></svg></button><button type="button" class="cmd" aria-label="复制 订阅直播"><code>订阅直播</code><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 4V3H3v13h1"/></svg></button><button type="button" class="cmd" aria-label="复制 订阅状态"><code>订阅状态</code><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 4V3H3v13h1"/></svg></button></div><p>查看本群订阅、直播状态和最近采集情况。</p></div><div class="row"><div class="examples"><button type="button" class="cmd" aria-label="复制 订阅近期 终末地 视频 2"><code>订阅近期 终末地 视频 2</code><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 4V3H3v13h1"/></svg></button><button type="button" class="cmd" aria-label="复制 订阅历史"><code>订阅历史</code><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 4V3H3v13h1"/></svg></button><button type="button" class="cmd" aria-label="复制 订阅对比 今天"><code>订阅对比 今天</code><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 4V3H3v13h1"/></svg></button></div><p>筛选近期收录、查本群实际推送，或比较今天收录和推送的差异。</p></div><div class="row"><div class="examples"><button type="button" class="cmd" aria-label="复制 订阅回看 &lt;编号&gt;"><code>订阅回看 &lt;编号&gt;</code><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 4V3H3v13h1"/></svg></button><button type="button" class="cmd" aria-label="复制 旧版订阅"><code>旧版订阅</code><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 4V3H3v13h1"/></svg></button><button type="button" class="cmd" aria-label="复制 旧版推送"><code>旧版推送</code><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 4V3H3v13h1"/></svg></button><button type="button" class="cmd" aria-label="复制 订阅帮助"><code>订阅帮助</code><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 4V3H3v13h1"/></svg></button></div><p>按编号回看图片与链接，查询原 Bison 记录，或查看全部用法。</p></div></div>
+
+  <details><summary><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m8 6 6 6-6 6"/></svg>代码位置 <small>3</small></summary><div class="ref"><b>查询与回看</b><code>gugu_bili/commands.py:12</code><small>1.0.2</small></div><div class="ref"><b>自动推送</b><code>gugu_bili/service.py:44</code><small>1.0.2</small></div><div class="ref"><b>消息入口</b><code>gugu_bili/bridge.py:304</code><small>1.0.2</small></div></details>
+</article></section><section class="group"><h2 class="label">管理</h2><article id="maintenance" data-layer="Koishi" data-scope="both" data-diff="false" class="">
+  <div class="heading"><h2><a href="#maintenance">签到维护与公告</a></h2><span class="scope">两只通用</span></div>
+
+  <div class="rows"><div class="row"><div class="examples"><span class="hint">允许名单</span><button type="button" class="cmd" aria-label="复制 签到图片"><code>签到图片</code><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 4V3H3v13h1"/></svg></button><button type="button" class="cmd" aria-label="复制 签到图片刷新 &lt;批次&gt;"><code>签到图片刷新 &lt;批次&gt;</code><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 4V3H3v13h1"/></svg></button><button type="button" class="cmd" aria-label="复制 签到图片刷新 默认"><code>签到图片刷新 默认</code><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 4V3H3v13h1"/></svg></button></div><p>查询批次，或确认后调整抽图优先级。「默认」恢复等概率。</p></div><div class="row"><div class="examples"><span class="hint">允许名单</span><button type="button" class="cmd" aria-label="复制 全员签到 &lt;日期或区间&gt;"><code>全员签到 &lt;日期或区间&gt;</code><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 4V3H3v13h1"/></svg></button></div><p>给缺少记录的用户补签，日期用年.月.日，区间含首尾，最多 366 天。</p></div><div class="row"><div class="examples"><span class="hint">允许名单</span><button type="button" class="cmd" aria-label="复制 发送公告 &lt;群号&gt;"><code>发送公告 &lt;群号&gt;</code><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 4V3H3v13h1"/></svg></button></div><p>将公告投送到指定群。</p></div><div class="row"><div class="examples"><button type="button" class="cmd" aria-label="复制 刷新干员生日缓存"><code>刷新干员生日缓存</code><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 4V3H3v13h1"/></svg></button></div><p>重新生成今日与本周的生日缓存。</p></div></div>
+
+  <details><summary><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m8 6 6 6-6 6"/></svg>代码位置 <small>5</small></summary><a class="ref" target="_blank" rel="noopener noreferrer" href="https://github.com/FebFrost/febfrost-check-in/blob/9f4fc1e699156a4a982f8bed8378a2b1d1d02354/src/check-in/background-notifications/index.ts#L81"><b>图库信息</b><code>external/febfrost-check-in/src/check-in/background-notifications/index.ts:81</code><small>9f4fc1e</small><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M7 7h10v10"/></svg></a><a class="ref" target="_blank" rel="noopener noreferrer" href="https://github.com/FebFrost/febfrost-check-in/blob/9f4fc1e699156a4a982f8bed8378a2b1d1d02354/src/check-in/background-refresh/index.ts#L52"><b>扫描</b><code>external/febfrost-check-in/src/check-in/background-refresh/index.ts:52</code><small>9f4fc1e</small><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M7 7h10v10"/></svg></a><a class="ref" target="_blank" rel="noopener noreferrer" href="https://github.com/FebFrost/febfrost-check-in/blob/9f4fc1e699156a4a982f8bed8378a2b1d1d02354/src/check-in/backfill-command/index.ts#L23"><b>补签</b><code>external/febfrost-check-in/src/check-in/backfill-command/index.ts:23</code><small>9f4fc1e</small><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M7 7h10v10"/></svg></a><a class="ref" target="_blank" rel="noopener noreferrer" href="https://github.com/FebFrost/febfrost-help-webui/blob/b88cb730f145032c3bda0321c2336f317dca5a86/src/index.tsx#L87"><b>公告与入群欢迎</b><code>external/febfrost-help/src/index.tsx:87</code><small>b88cb73</small><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M7 7h10v10"/></svg></a><a class="ref" target="_blank" rel="noopener noreferrer" href="https://github.com/FebFrost/febfrost-arknights-info/blob/9d0837946efa2c29cddd1078532cab1440535a63/src/index.ts#L370"><b>生日缓存</b><code>external/febfrost-arknights-info/src/index.ts:370</code><small>9d08379</small><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M7 7h10v10"/></svg></a></details>
+</article></section><section class="group"><h2 class="label">已关闭</h2><article id="disabled" data-layer="Koishi" data-scope="5145" data-diff="true" class="disabled">
+  <div class="heading"><h2><a href="#disabled">已加载，命令已关闭</a></h2><span class="scope accent">仅 5145</span></div>
+
+  <div class="rows"><div class="row"><div class="examples"><code class="off">日报</code></div><p>动漫日报图。当前指令关闭，不会返回日报。</p></div><div class="row"><div class="examples"><code class="off">霜叶读报 大家晚上好</code></div><p>语音合成。当前插件命令关闭，不会进入语音队列。</p></div></div>
+
+  <details><summary><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m8 6 6 6-6 6"/></svg>代码位置 <small>4</small></summary><a class="ref" target="_blank" rel="noopener noreferrer" href="https://github.com/FebFrost/febfrost-help-webui/blob/b88cb730f145032c3bda0321c2336f317dca5a86/src/index.tsx#L65"><b>执行前检查</b><code>external/febfrost-help/src/index.tsx:65</code><small>b88cb73</small><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M7 7h10v10"/></svg></a><a class="ref" target="_blank" rel="noopener noreferrer" href="https://github.com/FebFrost/febfrost-help-webui/blob/b88cb730f145032c3bda0321c2336f317dca5a86/src/catalog.ts#L37"><b>插件开关</b><code>external/febfrost-help/src/catalog.ts:37</code><small>b88cb73</small><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M7 7h10v10"/></svg></a><a class="ref" target="_blank" rel="noopener noreferrer" href="https://github.com/FebFrost/febfrost-daily-anime/blob/4bdfd1214897b451c85d9f471a32c99a2249cd24/src/index.tsx#L11"><b>日报</b><code>external/febfrost-daily-anime/src/index.tsx:11</code><small>4bdfd12</small><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M7 7h10v10"/></svg></a><a class="ref" target="_blank" rel="noopener noreferrer" href="https://github.com/FebFrost/febfrost-gpt-sovits/blob/045eb105e9a1a2979a63663f335a29cb61e00066/src/index.tsx#L16"><b>语音</b><code>external/febfrost-gpt-sovits/src/index.tsx:16</code><small>045eb10</small><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M7 7h10v10"/></svg></a></details>
+</article></section>
+    <section id="more"><h2>其他服务</h2><p><a href="https://github.com/FebFrost/febfrost-pig/blob/c629dbe98502688a5d52ff85e425e66b654fa1e1/src/index.tsx#L137" target="_blank" rel="noopener noreferrer">今日猪猪<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M7 7h10v10"/></svg></a>分仓保留，两只 Bot 都未启用。</p><p><b>方舟工具与钓鱼</b>本次未发现 nb_arktools、nb_fishing 的有效连接。</p><p><a href="https://github.com/FebFrost/qq-gateway" target="_blank" rel="noopener noreferrer">官方 QQ 试点<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M7 7h10v10"/></svg></a>单独接入测试群。试点的主题按钮与身份映射不适用于这两只 OneBot。</p></section>
+  </main>
+</div>
+<footer><div class="wrap"><p>指令按原样发送，尖括号里的内容连同括号一起替换。源码链接对应部署快照，私有分仓需登录后查看。</p><a href="#top">回到顶部 ↑</a></div></footer>
+<div role="status" id="toast"></div>
+<script>(() => {
+  const $ = (s, parent = document) => parent.querySelector(s)
+  const all = (s, parent = document) => [...parent.querySelectorAll(s)]
+  const modes = all('[data-mode]')
+  const input = $('input[type=search]')
+  const clear = $('#clear')
+  const nav = $('#nav')
+  const contents = $('.toc')
+  const more = $('#more')
+  const entries = all('article')
+  const normalize = str => str.normalize('NFKC').toLowerCase().replace(/\s+/gu, '')
+  let mode = 'all'
+  let activeLink
+  let toastTimer
+  let ticking = false
+  const navFor = el => $('a[href="#' + el.id + '"]', nav)
+  const navLinks = new Map([...entries, more].map(el => [el, navFor(el)]))
+
+  function updateNavigation() {
+    const bottom = $('.controls').getBoundingClientRect().bottom
+    const top = Math.round(bottom + 16)
+    const current = [...navLinks.keys()].filter(el => !el.hidden && el.getBoundingClientRect().top <= top).at(-1)
+    const next = navLinks.get(current)
+    if (next !== activeLink) {
+      activeLink?.removeAttribute('aria-current')
+      activeLink = next
+      activeLink?.setAttribute('aria-current', 'location')
+      if (activeLink && !nav.classList.contains('open') && nav.offsetHeight) {
+        const y = activeLink.offsetTop - nav.scrollTop
+        if (y < 0 || y > nav.clientHeight - 40) nav.scrollTop += y - nav.clientHeight / 2
+      }
+    }
+    if (nav.classList.contains('open')) nav.style.setProperty('--bar-bottom', bottom + 'px')
+    ticking = false
+  }
+  function onScroll() {
+    if (!ticking) requestAnimationFrame(updateNavigation)
+    ticking = true
+  }
+  function menu(open) {
+    nav.classList.toggle('open', open)
+    contents.setAttribute('aria-expanded', String(open))
+    updateNavigation()
+  }
+  function filter(move = true) {
+    const text = input.value.trim()
+    const words = text.split(/\s+/u).map(normalize)
+    clear.hidden = !text
+    $('kbd').hidden = !!text
+    modes.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.mode === mode)))
+    const accepts = v => mode === 'all' || mode === 'diff' || !v || v === 'both' || mode === v
+    let count = 0
+    for (const entry of entries) {
+      const { diff, scope, layer } = entry.dataset
+      const rows = all('.row', entry)
+      for (const r of rows) r.hidden = !accepts(r.dataset.bot)
+      const data = [layer, ...all('.heading,.flow,.row,.themes,details', entry).filter(el => !el.hidden).map(el => el.textContent)].join(' ')
+      const haystack = normalize(data)
+      entry.hidden = (mode === 'diff' ? diff !== 'true' : !accepts(scope)) || !words.every(w => haystack.includes(w))
+      navLinks.get(entry).hidden = entry.hidden
+      if (!entry.hidden) count++
+    }
+    for (const section of all('.group')) section.hidden = !$('article:not([hidden])', section)
+    for (const group of all('.navgroup')) group.hidden = !$('a:not([hidden])', group)
+    more.hidden = mode === 'diff' || !words.every(w => normalize(more.textContent).includes(w))
+    navLinks.get(more).hidden = more.hidden
+    $('#count').textContent = count + ' 项功能' + (mode === 'diff' ? '有差异' : '')
+    $('#empty').hidden = count > 0 || !more.hidden
+    menu(false)
+    const anchor = document.getElementById(location.hash.slice(1))
+    if (move && anchor && anchor.hidden) history.replaceState(null, '', location.pathname + location.search)
+    if (move && $('.controls').getBoundingClientRect().top <= 1) $('#content').scrollIntoView({block:'start'})
+    onScroll()
+  }
+  function reset() {
+    input.value = ''
+    mode = 'all'
+    filter()
+  }
+  function notify(text) {
+    $('#toast').textContent = text
+    clearTimeout(toastTimer)
+    toastTimer = setTimeout(() => { $('#toast').textContent = '' }, 2150)
+  }
+  async function copyCommand(button) {
+    const command = $('code', button)
+    let copied = false
+    try {
+      await navigator.clipboard.writeText(command.textContent)
+      copied = true
+    } catch {
+      const selection = window.getSelection()
+      selection.selectAllChildren(command)
+      try { copied = document.execCommand('copy') } catch {}
+      if (copied) selection.removeAllRanges()
+    }
+    if (copied) {
+      button.classList.add('copied')
+      setTimeout(() => button.classList.remove('copied'), 950)
+      notify('已复制 · ' + command.textContent)
+    } else notify('已选中文字，可手动复制')
+  }
+  modes.forEach(b => b.addEventListener('click', () => { mode = b.dataset.mode; filter() }))
+  $('#empty button').addEventListener('click', reset)
+  clear.addEventListener('click', () => { input.value = ''; filter(); input.focus({preventScroll: true}) })
+  input.addEventListener('input', () => filter())
+  input.addEventListener('focus', () => menu(false))
+  contents.addEventListener('click', () => menu(!nav.classList.contains('open')))
+  document.addEventListener('click', event => {
+    const button = event.target.closest('.cmd')
+    if (button) copyCommand(button)
+    if (nav.classList.contains('open') && !event.target.closest('.toc') && (!nav.contains(event.target) || event.target.closest('a'))) menu(false)
+  })
+  document.addEventListener('keydown', event => {
+    if (event.key === '/' && document.activeElement !== input && !event.ctrlKey && !event.metaKey && !event.altKey) {
+      event.preventDefault()
+      input.focus()
+    } else if (event.key === 'Escape') {
+      if (nav.classList.contains('open')) { menu(false); contents.focus() }
+      else if (document.activeElement === input) { input.value = ''; filter(); input.blur() }
+    }
+  })
+  window.addEventListener('hashchange', () => {
+    const target = document.getElementById(location.hash.slice(1))
+    if (target?.hidden) { reset(); target.scrollIntoView() }
+  })
+  window.addEventListener('scroll', onScroll, {passive: true})
+  window.addEventListener('resize', onScroll)
+  filter(false)
+})()
+</script>
+</body>
+</html>
